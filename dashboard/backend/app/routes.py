@@ -56,3 +56,63 @@ def get_beneficiary_detail(beneficiary_id):
         return jsonify(beneficiary), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 404
+
+# ==================== ANALYTICS ENDPOINTS ====================
+
+@api_bp.route('/analytics/credit-distribution', methods=['GET'])
+def get_credit_distribution():
+    """Get credit score distribution"""
+    try:
+        distribution = credit_service.get_credit_distribution()
+        return jsonify(distribution), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@api_bp.route('/analytics/city-analysis', methods=['GET'])
+def get_city_analysis():
+    """Get city-wise analysis"""
+    try:
+        top_n = request.args.get('top_n', 20, type=int)
+        analysis = credit_service.get_city_analysis(top_n)
+        return jsonify(analysis), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@api_bp.route('/analytics/business-analysis', methods=['GET'])
+def get_business_analysis():
+    """Get business type analysis"""
+    try:
+        analysis = credit_service.get_business_analysis()
+        return jsonify(analysis), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@api_bp.route('/analytics/income-distribution', methods=['GET'])
+def get_income_distribution():
+    """Get income distribution"""
+    try:
+        distribution = credit_service.get_income_distribution()
+        return jsonify(distribution), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ==================== RISK MANAGEMENT ENDPOINTS ====================
+
+@api_bp.route('/risk/portfolio-risk', methods=['GET'])
+def get_portfolio_risk():
+    """Get portfolio risk metrics"""
+    try:
+        risk = credit_service.get_portfolio_risk()
+        return jsonify(risk), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@api_bp.route('/risk/watchlist', methods=['GET'])
+def get_watchlist():
+    """Get high-risk beneficiaries watchlist"""
+    try:
+        limit = request.args.get('limit', 50, type=int)
+        watchlist = credit_service.get_watchlist(limit)
+        return jsonify(watchlist), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
