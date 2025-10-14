@@ -1,0 +1,4 @@
+Dataset,Rows,Columns,Numeric_Features,Categorical_Features,Missing_Data_Pct,Memory_MB,Column_Names
+Rural Credit Data,40000,21,14,7,2.27,20.99,"Id, city, age, sex, social_class, primary_business, secondary_business, annual_income, monthly_expenses, old_dependents..."
+Farmers Microfinance,1275,53,1,52,0.0,3.96,"Farmer No., Week1, Week2, Week3, Week4, Week5, Week6, Week7, Week8, Week9..."
+Electricity Bills,45345,12,10,2,0.0,9.83,"Fan, Refrigerator, AirConditioner, Television, Monitor, MotorPump, Month, City, Company, MonthlyHours..."
