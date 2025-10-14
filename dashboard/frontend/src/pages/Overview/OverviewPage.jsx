@@ -10,6 +10,9 @@ import {
   TrendingUp as TrendingUpIcon,
   AttachMoney as MoneyIcon,
   Warning as WarningIcon,
+  Assignment as AssignmentIcon,
+  TrendingDown as TrendingDownIcon,
+  PieChart as PieChartIcon,
 } from '@mui/icons-material';
 
 import { MetricCard, LoadingSpinner, ErrorMessage } from '../../components/common';
@@ -22,6 +25,7 @@ import {
   getOverviewStats,
   getRiskSegments,
   getCreditDistribution,
+  getDatasetMetadata,
 } from '../../services/api';
 
 const OverviewPage = () => {
@@ -30,6 +34,7 @@ const OverviewPage = () => {
   const [stats, setStats] = useState(null);
   const [riskSegments, setRiskSegments] = useState(null);
   const [creditDistribution, setCreditDistribution] = useState(null);
+  const [metadata, setMetadata] = useState(null);
 
   useEffect(() => {
     loadData();
@@ -41,15 +46,17 @@ const OverviewPage = () => {
       setError(null);
 
       // Fetch all data in parallel
-      const [statsData, segmentsData, distributionData] = await Promise.all([
+      const [statsData, segmentsData, distributionData, metadataData] = await Promise.all([
         getOverviewStats(),
         getRiskSegments(),
         getCreditDistribution(),
+        getDatasetMetadata(),
       ]);
 
       setStats(statsData);
       setRiskSegments(segmentsData);
       setCreditDistribution(distributionData);
+      setMetadata(metadataData);
     } catch (err) {
       console.error('Error loading overview data:', err);
       setError('Failed to load dashboard data. Please try again.');
@@ -128,6 +135,10 @@ const OverviewPage = () => {
             subtitle={`${formatNumber(stats?.active_loans || 0)} active loans`}
             icon={<PeopleIcon sx={{ fontSize: 40, color: 'primary.main' }} />}
             color="primary.main"
+            dataSource={metadata?.datasets?.rural_credit_with_scores ?
+              `${metadata.datasets.rural_credit_with_scores.name} (Kaggle: ${metadata.datasets.rural_credit_with_scores.kaggle_url || 'N/A'}, Local: ${metadata.datasets.rural_credit_with_scores.local_path})` :
+              'rural_credit_with_scores.csv'}
+            analysis={metadata?.metrics?.total_beneficiaries?.analysis || 'Count of unique beneficiary records in dataset'}
           />
         </Grid>
 
@@ -138,6 +149,11 @@ const OverviewPage = () => {
             subtitle="Out of 850"
             icon={<TrendingUpIcon sx={{ fontSize: 40, color: 'success.main' }} />}
             color="success.main"
+            dataSource={metadata?.datasets?.rural_credit_with_scores ?
+              `${metadata.datasets.rural_credit_with_scores.name} (Kaggle: ${metadata.datasets.rural_credit_with_scores.kaggle_url || 'N/A'}, Local: ${metadata.datasets.rural_credit_with_scores.local_path})` :
+              'rural_credit_with_scores.csv'}
+            model={metadata?.models?.xgboost_default_predictor?.name || 'XGBoost Default Prediction Model'}
+            analysis={metadata?.metrics?.avg_credit_score?.analysis || 'Converted from default probability to FICO-style 300-850 score'}
           />
         </Grid>
 
@@ -148,6 +164,10 @@ const OverviewPage = () => {
             subtitle={`Avg: ${formatCurrency(stats?.avg_loan_amount || 0)}`}
             icon={<MoneyIcon sx={{ fontSize: 40, color: 'info.main' }} />}
             color="info.main"
+            dataSource={metadata?.datasets?.rural_credit_with_scores ?
+              `${metadata.datasets.rural_credit_with_scores.name} (Kaggle: ${metadata.datasets.rural_credit_with_scores.kaggle_url || 'N/A'}, Local: ${metadata.datasets.rural_credit_with_scores.local_path})` :
+              'rural_credit_with_scores.csv'}
+            analysis={metadata?.metrics?.total_portfolio?.analysis || 'Sum of loan_amount column across all beneficiaries'}
           />
         </Grid>
 
@@ -158,6 +178,10 @@ const OverviewPage = () => {
             subtitle="Portfolio at risk"
             icon={<WarningIcon sx={{ fontSize: 40, color: 'error.main' }} />}
             color="error.main"
+            dataSource={metadata?.datasets?.rural_credit_with_scores ?
+              `${metadata.datasets.rural_credit_with_scores.name} (Kaggle: ${metadata.datasets.rural_credit_with_scores.kaggle_url || 'N/A'}, Local: ${metadata.datasets.rural_credit_with_scores.local_path})` :
+              'rural_credit_with_scores.csv'}
+            analysis={metadata?.metrics?.default_rate?.analysis || 'Percentage of beneficiaries with is_default=1 (synthetic repayment data)'}
           />
         </Grid>
       </Grid>
@@ -178,25 +202,55 @@ const OverviewPage = () => {
         <Grid item xs={12} md={6}>
           <CreditCategoryChart data={getCreditCategoryData()} />
         </Grid>
+      </Grid>
 
-        <Grid item xs={12} md={6}>
-          {/* Additional chart or info can go here */}
-          <Alert severity="info" sx={{ height: '100%' }}>
-            <Typography variant="h6" gutterBottom>
-              Portfolio Insights
-            </Typography>
-            <Typography variant="body2" paragraph>
-              • {((stats?.active_loans / stats?.total_beneficiaries) * 100).toFixed(1)}% of
-              beneficiaries have active loans
-            </Typography>
-            <Typography variant="body2" paragraph>
-              • Average wealth index: {stats?.avg_wealth_index?.toFixed(1) || 0}/100
-            </Typography>
-            <Typography variant="body2">
-              • Majority of beneficiaries ({riskSegments?.segments?.[0]?.percentage?.toFixed(1) || 0}%)
-              are in {riskSegments?.segments?.[0]?.name || 'undefined'} category
-            </Typography>
-          </Alert>
+      {/* Portfolio Insights Row */}
+      <Box sx={{ mb: 2 }}>
+        <Typography variant="h5" gutterBottom>
+          Portfolio Insights
+        </Typography>
+      </Box>
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={4}>
+          <MetricCard
+            title="Active Loan Rate"
+            value={`${((stats?.active_loans / stats?.total_beneficiaries) * 100).toFixed(1)}%`}
+            subtitle={`${formatNumber(stats?.active_loans || 0)} of ${formatNumber(stats?.total_beneficiaries || 0)} beneficiaries`}
+            icon={<AssignmentIcon sx={{ fontSize: 40, color: 'info.main' }} />}
+            color="info.main"
+            dataSource={metadata?.datasets?.rural_credit_with_scores ?
+              `${metadata.datasets.rural_credit_with_scores.name} (Kaggle: ${metadata.datasets.rural_credit_with_scores.kaggle_url || 'N/A'}, Local: ${metadata.datasets.rural_credit_with_scores.local_path})` :
+              'rural_credit_with_scores.csv'}
+            analysis={metadata?.metrics?.active_loan_rate?.analysis || 'Calculated from loan_status column (Current vs. Fully Paid/Default)'}
+          />
+        </Grid>
+
+        <Grid item xs={12} sm={6} md={4}>
+          <MetricCard
+            title="Average Wealth Index"
+            value={`${stats?.avg_wealth_index?.toFixed(1) || 0}/100`}
+            subtitle="Socio-economic indicator"
+            icon={<TrendingDownIcon sx={{ fontSize: 40, color: 'success.main' }} />}
+            color="success.main"
+            dataSource={metadata?.datasets?.rural_credit_with_scores ?
+              `${metadata.datasets.rural_credit_with_scores.name} (Kaggle: ${metadata.datasets.rural_credit_with_scores.kaggle_url || 'N/A'}, Local: ${metadata.datasets.rural_credit_with_scores.local_path})` :
+              'rural_credit_with_scores.csv'}
+            analysis={metadata?.metrics?.avg_wealth_index?.analysis || 'Composite index based on income, assets, and education level'}
+          />
+        </Grid>
+
+        <Grid item xs={12} sm={6} md={4}>
+          <MetricCard
+            title="Dominant Risk Segment"
+            value={`${riskSegments?.segments?.[0]?.percentage?.toFixed(1) || 0}%`}
+            subtitle={riskSegments?.segments?.[0]?.name || 'Unknown'}
+            icon={<PieChartIcon sx={{ fontSize: 40, color: 'warning.main' }} />}
+            color="warning.main"
+            dataSource={metadata?.datasets?.rural_credit_with_scores ?
+              `${metadata.datasets.rural_credit_with_scores.name} (Kaggle: ${metadata.datasets.rural_credit_with_scores.kaggle_url || 'N/A'}, Local: ${metadata.datasets.rural_credit_with_scores.local_path})` :
+              'rural_credit_with_scores.csv'}
+            analysis={metadata?.metrics?.risk_segments?.analysis || 'Risk segments from 2x2 matrix: Default Risk vs. Financial Need'}
+          />
         </Grid>
       </Grid>
     </Box>

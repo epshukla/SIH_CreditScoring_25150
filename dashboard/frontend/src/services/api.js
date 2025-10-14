@@ -97,8 +97,8 @@ export const getFeatureImportance = async () => {
 
 // ==================== SHAP ====================
 
-export const getShapExplanation = async (id) => {
-  const response = await apiClient.get(`/shap/${id}`);
+export const getShapExplanation = async (beneficiaryId) => {
+  const response = await apiClient.get(`/shap/${beneficiaryId}`);
   return response.data;
 };
 
@@ -123,6 +123,13 @@ export const getPortfolioRisk = async () => {
 
 export const getWatchlist = async (params = {}) => {
   const response = await apiClient.get('/risk/watchlist', { params });
+  return response.data;
+};
+
+// ==================== METADATA ====================
+
+export const getDatasetMetadata = async () => {
+  const response = await apiClient.get('/metadata/datasets');
   return response.data;
 };
 

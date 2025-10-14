@@ -37,13 +37,29 @@ def calculate_score():
 
 @api_bp.route('/beneficiaries', methods=['GET'])
 def get_beneficiaries():
-    """Get list of beneficiaries with pagination"""
+    """Get list of beneficiaries with pagination and filters"""
     try:
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 20, type=int)
-        risk_filter = request.args.get('risk_segment', None)
 
-        beneficiaries = credit_service.get_beneficiaries(page, per_page, risk_filter)
+        # Collect all filter parameters
+        filters = {}
+        if request.args.get('risk_segment'):
+            filters['risk_segment'] = request.args.get('risk_segment')
+        if request.args.get('gender'):
+            filters['gender'] = request.args.get('gender')
+        if request.args.get('loan_status'):
+            filters['loan_status'] = request.args.get('loan_status')
+        if request.args.get('credit_category'):
+            filters['credit_category'] = request.args.get('credit_category')
+        if request.args.get('credit_score_min'):
+            filters['credit_score_min'] = int(request.args.get('credit_score_min'))
+        if request.args.get('credit_score_max'):
+            filters['credit_score_max'] = int(request.args.get('credit_score_max'))
+        if request.args.get('search'):
+            filters['search'] = request.args.get('search')
+
+        beneficiaries = credit_service.get_beneficiaries(page, per_page, **filters)
         return jsonify(beneficiaries), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -114,5 +130,51 @@ def get_watchlist():
         limit = request.args.get('limit', 50, type=int)
         watchlist = credit_service.get_watchlist(limit)
         return jsonify(watchlist), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ==================== METADATA ENDPOINTS ====================
+
+@api_bp.route('/metadata/datasets', methods=['GET'])
+def get_dataset_metadata():
+    """Get dataset and model metadata for developer insights"""
+    try:
+        metadata = credit_service.get_metadata()
+        return jsonify(metadata), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ==================== SHAP EXPLAINABILITY ====================
+
+@api_bp.route('/shap/<int:beneficiary_id>', methods=['GET'])
+def get_shap_explanation(beneficiary_id):
+    """Get SHAP explanation for a specific beneficiary"""
+    try:
+        explanation = credit_service.get_shap_explanation(beneficiary_id)
+        return jsonify(explanation), 200
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ==================== MODEL INSIGHTS ====================
+
+@api_bp.route('/model/performance', methods=['GET'])
+def get_model_performance():
+    """Get model performance metrics"""
+    try:
+        performance = credit_service.get_model_performance()
+        return jsonify(performance), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@api_bp.route('/model/feature-importance', methods=['GET'])
+def get_feature_importance():
+    """Get feature importance from the model"""
+    try:
+        importance = credit_service.get_feature_importance()
+        return jsonify(importance), 200
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
     except Exception as e:
         return jsonify({'error': str(e)}), 500

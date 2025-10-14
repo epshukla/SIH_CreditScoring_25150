@@ -13,6 +13,8 @@ import {
   IconButton,
   Menu,
   MenuItem,
+  Switch,
+  Tooltip,
 } from '@mui/material';
 import {
   Dashboard,
@@ -21,11 +23,14 @@ import {
   Psychology,
   Brightness4,
   Brightness7,
+  Code as CodeIcon,
 } from '@mui/icons-material';
 import { Link, useLocation } from 'react-router-dom';
+import { useDeveloperInsights } from '../../contexts/DeveloperInsightsContext';
 
 const Navigation = ({ currentTheme, toggleTheme }) => {
   const location = useLocation();
+  const { enabled: devInsightsEnabled, toggle: toggleDevInsights } = useDeveloperInsights();
 
   const navItems = [
     { label: 'Overview', path: '/', icon: <Dashboard /> },
@@ -70,9 +75,30 @@ const Navigation = ({ currentTheme, toggleTheme }) => {
           ))}
         </Box>
 
-        <IconButton onClick={toggleTheme} color="inherit">
-          {currentTheme === 'dark' ? <Brightness7 /> : <Brightness4 />}
-        </IconButton>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Tooltip title="Developer Insights Mode">
+            <Box sx={{ display: 'flex', alignItems: 'center', mr: 1 }}>
+              <CodeIcon sx={{ fontSize: 20, mr: 0.5, color: devInsightsEnabled ? 'primary.light' : 'inherit' }} />
+              <Switch
+                checked={devInsightsEnabled}
+                onChange={toggleDevInsights}
+                size="small"
+                sx={{
+                  '& .MuiSwitch-thumb': {
+                    color: devInsightsEnabled ? 'primary.light' : 'grey.400',
+                  },
+                  '& .MuiSwitch-track': {
+                    backgroundColor: devInsightsEnabled ? 'primary.light' : 'grey.600',
+                  },
+                }}
+              />
+            </Box>
+          </Tooltip>
+
+          <IconButton onClick={toggleTheme} color="inherit">
+            {currentTheme === 'dark' ? <Brightness7 /> : <Brightness4 />}
+          </IconButton>
+        </Box>
       </Toolbar>
     </AppBar>
   );

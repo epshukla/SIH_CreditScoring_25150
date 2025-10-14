@@ -1,0 +1,92 @@
+{
+  "datasets": {
+    "lending_club": {
+      "name": "Lending Club Loan Data",
+      "kaggle_url": "https://www.kaggle.com/datasets/wordsforthewise/lending-club",
+      "local_path": "data/raw/accepted_2007_to_2018Q4.csv",
+      "description": "Historical loan data from Lending Club (2007-2018)",
+      "size": "1597.53 MB",
+      "records": "2,260,668 loans",
+      "usage": "Source for repayment patterns and default probability modeling"
+    },
+    "rural_credit_enriched": {
+      "name": "Rural Credit Beneficiaries (Enriched)",
+      "kaggle_url": null,
+      "local_path": "data/processed/rural_credit_enriched.csv",
+      "description": "NBCFDC beneficiary data enriched with synthetic features",
+      "size": "~5 MB",
+      "records": "39,995 beneficiaries",
+      "usage": "Base dataset with demographics, income, and loan information"
+    },
+    "rural_credit_with_repayment": {
+      "name": "Rural Credit with Repayment Data",
+      "kaggle_url": null,
+      "local_path": "data/processed/rural_credit_with_repayment.csv",
+      "description": "Beneficiary data with synthetic repayment behavior",
+      "size": "~8 MB",
+      "records": "39,995 beneficiaries",
+      "usage": "Training data for default prediction model (10.48% default rate)"
+    },
+    "rural_credit_with_scores": {
+      "name": "Rural Credit with Credit Scores",
+      "kaggle_url": null,
+      "local_path": "data/processed/rural_credit_with_scores.csv",
+      "description": "Complete dataset with ML-generated credit scores and risk segments",
+      "size": "18.55 MB",
+      "records": "39,995 beneficiaries",
+      "usage": "Production dataset powering the dashboard with 300-850 credit scores"
+    }
+  },
+  "models": {
+    "xgboost_default_predictor": {
+      "name": "XGBoost Default Prediction Model",
+      "type": "XGBoost Classifier",
+      "local_path": "models/credit_scoring_model.pkl",
+      "training_data": "rural_credit_with_repayment",
+      "performance": {
+        "auc_roc": 1.0,
+        "accuracy": "100% (on synthetic data)"
+      },
+      "features": "56 features including demographics, income, loan details, and payment history",
+      "usage": "Predicts default probability, converted to 300-850 FICO-style credit score"
+    },
+    "shap_explainer": {
+      "name": "SHAP Tree Explainer",
+      "type": "Model Explainability",
+      "local_path": "models/shap_explainer.pkl",
+      "base_model": "xgboost_default_predictor",
+      "usage": "Provides feature importance and individual prediction explanations"
+    }
+  },
+  "metrics": {
+    "total_beneficiaries": {
+      "dataset": "rural_credit_with_scores",
+      "analysis": "Count of unique beneficiary records in dataset"
+    },
+    "avg_credit_score": {
+      "dataset": "rural_credit_with_scores",
+      "model": "xgboost_default_predictor",
+      "analysis": "Converted from default probability to FICO-style 300-850 score using inverse logistic function"
+    },
+    "total_portfolio": {
+      "dataset": "rural_credit_with_scores",
+      "analysis": "Sum of loan_amount column across all beneficiaries"
+    },
+    "default_rate": {
+      "dataset": "rural_credit_with_scores",
+      "analysis": "Percentage of beneficiaries with is_default=1 (synthetic repayment data based on Lending Club patterns)"
+    },
+    "active_loan_rate": {
+      "dataset": "rural_credit_with_scores",
+      "analysis": "Calculated from loan_status column (Current vs. Fully Paid/Default)"
+    },
+    "avg_wealth_index": {
+      "dataset": "rural_credit_with_scores",
+      "analysis": "Composite index (0-100) based on income, assets, education level, and household characteristics"
+    },
+    "risk_segments": {
+      "dataset": "rural_credit_with_scores",
+      "analysis": "Four segments from 2x2 matrix: Default Risk (high/low) vs. Financial Need (high/low). Thresholds: default_probability > 0.15, wealth_index < 50"
+    }
+  }
+}

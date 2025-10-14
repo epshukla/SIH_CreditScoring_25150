@@ -8,3 +8,4 @@ export { default as LoadingSpinner } from './LoadingSpinner';
 export { default as ErrorMessage } from './ErrorMessage';
 export { default as CreditScoreBadge } from './CreditScoreBadge';
 export { default as RiskSegmentBadge } from './RiskSegmentBadge';
+export { default as Sidebar } from './Sidebar';

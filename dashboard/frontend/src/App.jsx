@@ -7,9 +7,10 @@ import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, createTheme, CssBaseline, Box } from '@mui/material';
 import { getTheme } from './utils/theme';
-import Navigation from './components/common/Navigation';
+import { Sidebar } from './components/common';
+import { DeveloperInsightsProvider } from './contexts/DeveloperInsightsContext';
 
-// Import pages (we'll create these next)
+// Import pages
 import OverviewPage from './pages/Overview/OverviewPage';
 import BeneficiariesPage from './pages/Beneficiaries/BeneficiariesPage';
 import BeneficiaryDetailPage from './pages/BeneficiaryDetail/BeneficiaryDetailPage';
@@ -28,21 +29,33 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Router>
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-          <Navigation currentTheme={currentTheme} toggleTheme={toggleTheme} />
+      <DeveloperInsightsProvider>
+        <Router>
+          <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+            {/* Sidebar Navigation */}
+            <Sidebar currentTheme={currentTheme} toggleTheme={toggleTheme} />
 
-          <Box component="main" sx={{ flexGrow: 1, p: 3, backgroundColor: 'background.default' }}>
-            <Routes>
-              <Route path="/" element={<OverviewPage />} />
-              <Route path="/beneficiaries" element={<BeneficiariesPage />} />
-              <Route path="/beneficiaries/:id" element={<BeneficiaryDetailPage />} />
-              <Route path="/analytics" element={<AnalyticsPage />} />
-              <Route path="/model-insights" element={<ModelInsightsPage />} />
-            </Routes>
+            {/* Main Content */}
+            <Box
+              component="main"
+              sx={{
+                flexGrow: 1,
+                p: 3,
+                backgroundColor: 'background.default',
+                minHeight: '100vh',
+              }}
+            >
+              <Routes>
+                <Route path="/" element={<OverviewPage />} />
+                <Route path="/beneficiaries" element={<BeneficiariesPage />} />
+                <Route path="/beneficiaries/:id" element={<BeneficiaryDetailPage />} />
+                <Route path="/analytics" element={<AnalyticsPage />} />
+                <Route path="/model-insights" element={<ModelInsightsPage />} />
+              </Routes>
+            </Box>
           </Box>
-        </Box>
-      </Router>
+        </Router>
+      </DeveloperInsightsProvider>
     </ThemeProvider>
   );
 }
